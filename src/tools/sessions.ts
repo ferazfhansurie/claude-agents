@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentsDB } from "../db/index.js";
-import { deriveSessionId } from "../identity.js";
+import { ensureSession } from "../auto-register.js";
 import { formatSessionList } from "../format.js";
 
 export const sessionsSchema = {
@@ -12,8 +12,8 @@ export const sessionsSchema = {
 };
 
 export function sessionsTool(db: AgentsDB, args: { include_idle?: boolean }) {
+  const myId = ensureSession(db);
   const includeIdle = args.include_idle ?? true;
-  const myId = deriveSessionId();
   const all = db.listSessions();
   const filtered = includeIdle ? all : all.filter((s) => s.status === "active");
 
@@ -22,7 +22,7 @@ export function sessionsTool(db: AgentsDB, args: { include_idle?: boolean }) {
       content: [
         {
           type: "text" as const,
-          text: "No active sessions. Use `register` to register this session first.",
+          text: "No active sessions yet. As soon as another Claude Code session uses claude-agents, it'll show up here.",
         },
       ],
     };

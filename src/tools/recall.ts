@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AgentsDB } from "../db/index.js";
+import { ensureSession } from "../auto-register.js";
 import { formatFacts } from "../format.js";
 
 export const recallSchema = {
@@ -27,6 +28,8 @@ export function recallTool(
   db: AgentsDB,
   args: { query?: string; scope?: string; limit?: number },
 ) {
+  ensureSession(db);
+
   const limit = args.limit ?? 20;
   const facts = args.query
     ? db.queryFacts(args.query, { scope: args.scope, limit })
@@ -45,7 +48,6 @@ export function recallTool(
     };
   }
 
-  // Resolve session names for attribution
   const sessionNames = new Map<string, string>();
   for (const fact of facts) {
     if (!sessionNames.has(fact.session_id)) {

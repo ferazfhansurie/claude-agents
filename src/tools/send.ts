@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentsDB } from "../db/index.js";
-import { deriveSessionId } from "../identity.js";
+import { ensureSession } from "../auto-register.js";
 
 export const sendSchema = {
   to: z
@@ -15,20 +15,7 @@ export const sendSchema = {
 };
 
 export function sendTool(db: AgentsDB, args: { to: string; message: string }) {
-  const fromId = deriveSessionId();
-  const fromSession = db.getSession(fromId);
-
-  if (!fromSession) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text" as const,
-          text: "This session is not registered. Call `register` first so other sessions can identify you.",
-        },
-      ],
-    };
-  }
+  const fromId = ensureSession(db);
 
   const target = resolveTarget(db, args.to);
   if (!target) {

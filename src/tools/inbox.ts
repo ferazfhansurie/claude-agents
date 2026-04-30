@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentsDB } from "../db/index.js";
-import { deriveSessionId } from "../identity.js";
+import { ensureSession } from "../auto-register.js";
 import { formatInbox } from "../format.js";
 
 export const inboxSchema = {
@@ -28,20 +28,7 @@ export function inboxTool(
   db: AgentsDB,
   args: { unread_only?: boolean; limit?: number; mark_read?: boolean },
 ) {
-  const myId = deriveSessionId();
-  const me = db.getSession(myId);
-
-  if (!me) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text" as const,
-          text: "This session is not registered. Call `register` first.",
-        },
-      ],
-    };
-  }
+  const myId = ensureSession(db);
 
   const messages = db.getInbox(myId, {
     unreadOnly: args.unread_only ?? true,
@@ -63,7 +50,6 @@ export function inboxTool(
     db.markRead(messages.map((m) => m.id));
   }
 
-  // Resolve sender names for the formatter
   const senderNames = new Map<string, string>();
   for (const msg of messages) {
     if (!senderNames.has(msg.from_session)) {

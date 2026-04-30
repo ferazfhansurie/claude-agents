@@ -32,13 +32,47 @@ npx claude-agents
 
 ---
 
-## Add to Claude Code
+## Add to Claude Code (CLI)
+
+This is where the tool shines. Each `claude` command spawns its own process, so each session gets a unique identity.
 
 ```bash
-claude mcp add claude-agents -- npx -y claude-agents
+claude mcp add claude-agents --scope user -- npx -y claude-agents
 ```
 
-That's it. Restart your Claude Code session and the six tools are available.
+Restart your Claude Code session and the six tools are available. You don't need to call `register` first — any tool call auto-registers your session with the current directory name. Use `register` later if you want to set a custom name or update what you're working on.
+
+## Add to Claude Desktop
+
+Edit your Claude Desktop config:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+Add this entry:
+
+```json
+{
+  "mcpServers": {
+    "claude-agents": {
+      "command": "npx",
+      "args": ["-y", "claude-agents"]
+    }
+  }
+}
+```
+
+**Caveat for Desktop users:** the Claude Desktop app runs as a single process, so all your chats share one session identity by default. To get separate identities per chat, manually call `register` with a different name in each chat (e.g. `register me as project-alpha, working on X`).
+
+The tool's primary use case is the Claude Code CLI multi-session workflow.
+
+## No registration needed
+
+You don't have to call `register` first. As soon as any tool runs (`sessions`, `inbox`, `share`, etc.), your session auto-registers using the current directory name. Call `register` explicitly when you want to:
+
+- Set a more descriptive name
+- Update what you're working on
+- Switch focus mid-session
 
 ---
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentsDB } from "../db/index.js";
-import { deriveSessionId } from "../identity.js";
+import { ensureSession } from "../auto-register.js";
 
 export const shareSchema = {
   scope: z
@@ -20,20 +20,7 @@ export const shareSchema = {
 };
 
 export function shareTool(db: AgentsDB, args: { scope: string; fact: string }) {
-  const myId = deriveSessionId();
-  const me = db.getSession(myId);
-
-  if (!me) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text" as const,
-          text: "This session is not registered. Call `register` first.",
-        },
-      ],
-    };
-  }
+  const myId = ensureSession(db);
 
   const fact = db.addFact({
     scope: args.scope,
